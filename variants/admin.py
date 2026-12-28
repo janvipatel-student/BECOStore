@@ -5,16 +5,14 @@ from .models import ProductVariant
 
 @admin.register(ProductVariant)
 class ProductVariantAdmin(admin.ModelAdmin):
-
     list_display = (
+        'id',
         'product',
         'name',
-        'value',
         'additional_price',
         'stock',
-        'is_active'
+        'is_active',
     )
 
     list_filter = ('is_active', 'name')
-
     search_fields = ('product__name', 'name', 'value')

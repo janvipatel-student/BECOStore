@@ -10,21 +10,11 @@ class CartItemInline(admin.TabularInline):
 
 @admin.register(Cart)
 class CartAdmin(admin.ModelAdmin):
-
-    list_display = ('id', 'session_key', 'created_at', 'updated_at')
-
+    list_display = ('id', 'user', 'created_at')
+    search_fields = ('user__username',)
     inlines = [CartItemInline]
 
 
 @admin.register(CartItem)
 class CartItemAdmin(admin.ModelAdmin):
-
-    list_display = (
-        'cart',
-        'product',
-        'variant',
-        'quantity',
-        'added_at'
-    )
-
-    search_fields = ('product__name',)
+    list_display = ('cart', 'product', 'quantity')

@@ -1,0 +1,190 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <h2 class="mb-4 fw-bold" style="color: #1E3A8A;">
+        Checkout
+    </h2>
+
+    <div class="row">
+
+        <!-- Customer Details -->
+        <div class="col-md-7 mb-4">
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <h4 class="mb-4" style="color: #1E3A8A;">
+                        Customer Details
+                    </h4>
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text"
+                                   name="customer_name"
+                                   class="form-control"
+                                   value="{{ request.user.get_full_name }}"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email"
+                                   name="email"
+                                   class="form-control"
+                                   value="{{ request.user.email }}"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel"
+                                   name="phone"
+                                   class="form-control"
+                                   maxlength="15"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Delivery Address</label>
+                            <textarea name="address"
+                                      class="form-control"
+                                      rows="4"
+                                      required></textarea>
+                        </div>
+
+                        <button type="submit"
+                                class="btn text-white w-100"
+                                style="background-color: #1E3A8A;">
+                            Place Order
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-md-5 mb-4">
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <h4 class="mb-4" style="color: #1E3A8A;">
+                        Order Summary
+                    </h4>
+
+                    {% for item in items %}
+
+                        <div class="d-flex justify-content-between mb-3">
+
+                            <div>
+                                {% if item.bundle %}
+                                    <strong>{{ item.bundle.name }}</strong>
+                                    <br>
+                                    <small class="text-muted">Bundle</small>
+
+                                {% elif item.product %}
+                                    <strong>{{ item.product.name }}</strong>
+                                    <br>
+                                    <small class="text-muted">Product</small>
+
+                                    {% if item.variant %}
+                                        <br>
+                                        <small>Variant: {{ item.variant }}</small>
+                                    {% endif %}
+                                {% endif %}
+
+                                <br>
+                                <small>Quantity: {{ item.quantity }}</small>
+                            </div>
+
+                            <div class="fw-bold">
+                                ₹{{ item.subtotal }}
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+                        <p class="text-muted">No items in your order.</p>
+                    {% endfor %}
+
+                    <hr>
+
+                    <!-- Coupon Form -->
+                    <h5 style="color: #1E3A8A;">
+                        Apply Coupon
+                    </h5>
+
+                    {% if coupon %}
+                        <p class="text-success">
+                            Coupon {{ coupon.coupon_code }} applied successfully!
+                        </p>
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{% url 'promotions:apply_coupon' %}">
+
+                        {% csrf_token %}
+
+                        <div class="input-group mb-3">
+                            <input type="text"
+                                   name="coupon_code"
+                                   class="form-control"
+                                   placeholder="Enter coupon code"
+                                   value="{{ coupon.coupon_code|default:'' }}"
+                                   required>
+
+                            <button type="submit"
+                                    class="btn text-white"
+                                    style="background-color: #1E3A8A;">
+                                Apply
+                            </button>
+                        </div>
+
+                    </form>
+
+                    <hr>
+
+                    <!-- Price Details -->
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <strong>₹{{ total }}</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Discount</span>
+                        <strong class="text-success">
+                            - ₹{{ discount }}
+                        </strong>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between">
+                        <h5 class="fw-bold">Final Total</h5>
+
+                        <h5 class="fw-bold" style="color: #1E3A8A;">
+                            ₹{{ final_total }}
+                        </h5>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

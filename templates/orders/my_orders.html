@@ -1,0 +1,100 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Orders - BECO Store{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <h2 class="mb-4" style="color: #1E3A8A;">
+        My Orders
+    </h2>
+
+    {% if orders %}
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead style="background-color: #1E3A8A; color: white;">
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Order Date</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for order in orders %}
+
+                                <tr>
+
+                                    <td>
+                                        #{{ order.id }}
+                                    </td>
+
+                                    <td>
+                                        {{ order.created_at|date:"d M Y" }}
+                                    </td>
+
+                                    <td>
+                                        ₹{{ order.total_amount }}
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a href="{% url 'orders:order_detail' order.id %}"
+                                           class="btn btn-sm btn-primary">
+                                            View Details
+                                        </a>
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+
+    {% else %}
+
+        <div class="card shadow-sm text-center p-5">
+
+            <h4>No Orders Found!</h4>
+
+            <p class="text-muted">
+                You have not placed any orders yet.
+            </p>
+
+            <div>
+                <a href="{% url 'products:product_list' %}"
+                   class="btn btn-primary">
+                    Start Shopping
+                </a>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

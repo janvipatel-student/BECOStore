@@ -1,0 +1,86 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <h2 class="mb-4 fw-bold" style="color: #1E3A8A;">
+        Available Promotions
+    </h2>
+
+    <div class="row">
+
+        {% for promotion in promotions %}
+
+            <div class="col-md-4 mb-4">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body">
+
+                        <h5 class="card-title fw-bold">
+                            {{ promotion.name }}
+                        </h5>
+
+                        <p class="text-muted">
+                            {{ promotion.description }}
+                        </p>
+
+                        <h3 style="color: #1E3A8A;">
+                            {% if promotion.discount_type == 'PERCENTAGE' %}
+                                {{ promotion.discount_value }}% OFF
+                            {% else %}
+                                ₹{{ promotion.discount_value }} OFF
+                            {% endif %}
+                        </h3>
+
+                        <hr>
+
+                        <p>
+                            <strong>Coupon Code:</strong>
+                            <span class="badge bg-primary">
+                                {{ promotion.coupon_code|default:"No Coupon" }}
+                            </span>
+                        </p>
+
+                        <p>
+                            <strong>Product:</strong>
+                            {% if promotion.product %}
+                                {{ promotion.product.name }}
+                            {% else %}
+                                All Products
+                            {% endif %}
+                        </p>
+
+                        <p>
+                            <strong>Minimum Order:</strong>
+                            ₹{{ promotion.minimum_order_amount }}
+                        </p>
+
+                        <p>
+                            <strong>Valid Until:</strong>
+                            {{ promotion.end_date|date:"d M Y" }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+                <div class="alert alert-info">
+                    No active promotions available right now.
+                </div>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

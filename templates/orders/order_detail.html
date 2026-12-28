@@ -1,0 +1,274 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Order Details - BECO Store{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <h2 class="mb-4 fw-bold" style="color: #1E3A8A;">
+        Order Details
+    </h2>
+
+    <!-- Order Information -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header text-white"
+             style="background-color: #1E3A8A;">
+
+            <h5 class="mb-0">
+                Order #{{ order.id }}
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6">
+
+                    <p>
+                        <strong>Customer Name:</strong>
+                        {{ order.customer_name }}
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong>
+                        {{ order.email }}
+                    </p>
+
+                    <p>
+                        <strong>Phone:</strong>
+                        {{ order.phone }}
+                    </p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <p>
+                        <strong>Order Date:</strong>
+                        {{ order.created_at|date:"d M Y, h:i A" }}
+                    </p>
+
+                    <p>
+                        <strong>Order Status:</strong>
+
+                        {% if order.status == 'DELIVERED' %}
+                            <span class="badge bg-success">
+                                {{ order.get_status_display }}
+                            </span>
+                        {% elif order.status == 'CANCELLED' %}
+                            <span class="badge bg-danger">
+                                {{ order.get_status_display }}
+                            </span>
+                        {% elif order.status == 'SHIPPED' %}
+                            <span class="badge bg-info">
+                                {{ order.get_status_display }}
+                            </span>
+                        {% else %}
+                            <span class="badge bg-primary">
+                                {{ order.get_status_display }}
+                            </span>
+                        {% endif %}
+
+                    </p>
+
+                    <p>
+                        <strong>Delivery Address:</strong>
+                        {{ order.address }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Order Tracking -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header text-white"
+             style="background-color: #1E3A8A;">
+
+            <h5 class="mb-0">Order Tracking</h5>
+
+        </div>
+
+        <div class="card-body">
+
+            {% if order.status == 'CANCELLED' %}
+
+                <div class="alert alert-danger mb-0">
+                    This order has been cancelled.
+                </div>
+
+            {% else %}
+
+                <div class="row text-center">
+
+                    <div class="col-6 col-md-3 mb-3">
+                        <div class="p-3 border rounded">
+                            <h5>1</h5>
+                            <strong>Pending</strong>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3 mb-3">
+                        <div class="p-3 border rounded">
+                            <h5>2</h5>
+                            <strong>Confirmed</strong>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3 mb-3">
+                        <div class="p-3 border rounded">
+                            <h5>3</h5>
+                            <strong>Shipped</strong>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3 mb-3">
+                        <div class="p-3 border rounded">
+                            <h5>4</h5>
+                            <strong>Delivered</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="text-center mb-0">
+                    Current Status:
+                    <strong style="color: #1E3A8A;">
+                        {{ order.get_status_display }}
+                    </strong>
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- Ordered Items -->
+    <div class="card shadow-sm">
+
+        <div class="card-header text-white"
+             style="background-color: #1E3A8A;">
+
+            <h5 class="mb-0">
+                Ordered Items
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Item</th>
+                            <th>Type</th>
+                            <th>Variant</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in order.items.all %}
+
+                            <tr>
+
+                                <td>
+                                    {% if item.bundle %}
+                                        {{ item.bundle.name }}
+                                    {% elif item.product %}
+                                        {{ item.product.name }}
+                                    {% else %}
+                                        Unknown Item
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if item.bundle %}
+                                        Bundle
+                                    {% else %}
+                                        Product
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if item.variant %}
+                                        {{ item.variant }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    ₹{{ item.price }}
+                                </td>
+
+                                <td>
+                                    {{ item.quantity }}
+                                </td>
+
+                                <td>
+                                    ₹{% widthratio item.price 1 item.quantity %}
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    No items found.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <hr>
+
+            <div class="text-end">
+
+                <h4 style="color: #1E3A8A;">
+                    Total Amount: ₹{{ order.total_amount }}
+                </h4>
+
+            </div>
+
+            <a href="{% url 'orders:my_orders' %}"
+               class="btn text-white mt-3"
+               style="background-color: #1E3A8A;">
+
+                Back to My Orders
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,77 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <h2 class="fw-bold text-center mb-4"
+        style="color: #1E3A8A;">
+        Our Product Bundles
+    </h2>
+
+    <div class="row">
+
+        {% for bundle in bundles %}
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card h-100 shadow-sm">
+
+                {% if bundle.image %}
+                    <img src="{{ bundle.image.url }}"
+                         class="card-img-top"
+                         alt="{{ bundle.name }}"
+                         style="height: 220px; object-fit: contain;">
+                {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center"
+                         style="height: 220px;">
+                        No Image Available
+                    </div>
+                {% endif %}
+
+                <div class="card-body">
+
+                    <h5 class="card-title fw-bold">
+                        {{ bundle.name }}
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        {{ bundle.description|truncatewords:15 }}
+                    </p>
+
+                    <h5 style="color: #1E3A8A;">
+                        ₹{{ bundle.price }}
+                    </h5>
+
+                    <p class="text-muted">
+                        {{ bundle.total_products }} Products
+                    </p>
+
+                    <a href="{% url 'bundles:bundle_detail' bundle.id %}"
+                       class="btn text-white"
+                       style="background-color: #1E3A8A;">
+                        View Details
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center">
+            <p class="text-muted">
+                No bundles available currently.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

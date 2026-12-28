@@ -31,3 +31,5 @@ staticfiles/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+db_backup_before_cart_fix.sqlite3

@@ -7,15 +7,25 @@ from .models import Review
 class ReviewAdmin(admin.ModelAdmin):
 
     list_display = (
+        'id',
+        'user',
         'product',
-        'customer_name',
         'rating',
-        'is_approved',
-        'created_at'
+        'created_at',
     )
 
-    list_filter = ('rating', 'is_approved')
+    list_filter = (
+        'rating',
+        'created_at',
+    )
 
-    search_fields = ('product__name', 'customer_name')
+    search_fields = (
+        'user__username',
+        'product__name',
+        'comment',
+    )
 
-    list_editable = ('is_approved',)
+    readonly_fields = (
+        'created_at',
+        'updated_at',
+    )

@@ -14,6 +14,13 @@ class Promotion(models.Model):
 
     description = models.TextField(blank=True)
 
+    coupon_code = models.CharField(
+        max_length=50,
+        unique=True,
+        null=True,
+        blank=True
+    )
+
     product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,
@@ -30,6 +37,12 @@ class Promotion(models.Model):
     discount_value = models.DecimalField(
         max_digits=10,
         decimal_places=2
+    )
+
+    minimum_order_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0.00
     )
 
     start_date = models.DateTimeField()

@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'orders',
     'reviews',
     'administration',
+    'rest_framework',
 ]
 
 MIDDLEWARE = [

@@ -15,11 +15,8 @@ class Order(models.Model):
     ]
 
     customer_name = models.CharField(max_length=150)
-
     email = models.EmailField()
-
     phone = models.CharField(max_length=15)
-
     address = models.TextField()
 
     total_amount = models.DecimalField(
@@ -34,7 +31,6 @@ class Order(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
-
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
@@ -54,7 +50,16 @@ class OrderItem(models.Model):
 
     product = models.ForeignKey(
         Product,
-        on_delete=models.PROTECT
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True
+    )
+
+    bundle = models.ForeignKey(
+        'bundles.Bundle',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True
     )
 
     variant = models.ForeignKey(
@@ -72,4 +77,10 @@ class OrderItem(models.Model):
     )
 
     def __str__(self):
-        return f"{self.product.name} x {self.quantity}"
+        if self.bundle:
+            return f"{self.bundle.name} x {self.quantity}"
+
+        if self.product:
+            return f"{self.product.name} x {self.quantity}"
+
+        return f"Order Item #{self.id}"

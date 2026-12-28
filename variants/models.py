@@ -4,7 +4,6 @@ from products.models import Product
 
 
 class ProductVariant(models.Model):
-
     product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,
@@ -12,7 +11,6 @@ class ProductVariant(models.Model):
     )
 
     name = models.CharField(max_length=100)
-
     value = models.CharField(max_length=100)
 
     additional_price = models.DecimalField(

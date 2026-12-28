@@ -29,8 +29,14 @@ class Bundle(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+    updated_at = models.DateTimeField(auto_now=True)
+
     def __str__(self):
         return self.name
+
+    @property
+    def total_products(self):
+        return self.products.count()
 
     class Meta:
         ordering = ['name']

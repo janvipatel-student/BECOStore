@@ -1,23 +1,31 @@
 
 from django.db import models
+from django.contrib.auth.models import User
 from products.models import Product
-from variants.models import ProductVariant
 
 
 class Cart(models.Model):
 
-    session_key = models.CharField(
-        max_length=100,
-        blank=True,
-        null=True
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='carts',
+        null=True,
+        blank=True
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
 
-    updated_at = models.DateTimeField(auto_now=True)
-
     def __str__(self):
-        return f"Cart {self.id}"
+        if self.user:
+            return f"Cart - {self.user.username}"
+        return f"Cart - {self.id}"
+
+    @property
+    def total_price(self):
+        return sum(
+            item.subtotal for item in self.items.all()
+        )
 
 
 class CartItem(models.Model):
@@ -30,19 +38,46 @@ class CartItem(models.Model):
 
     product = models.ForeignKey(
         Product,
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
+    )
+
+    bundle = models.ForeignKey(
+        'bundles.Bundle',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
     )
 
     variant = models.ForeignKey(
-        ProductVariant,
+        'variants.ProductVariant',
         on_delete=models.SET_NULL,
-        blank=True,
-        null=True
+        null=True,
+        blank=True
     )
 
     quantity = models.PositiveIntegerField(default=1)
 
-    added_at = models.DateTimeField(auto_now_add=True)
-
     def __str__(self):
-        return f"{self.product.name} x {self.quantity}"
+        if self.bundle:
+            return self.bundle.name
+        if self.product:
+            return self.product.name
+        return f"Cart Item - {self.id}"
+
+    @property
+    def subtotal(self):
+
+        if self.bundle:
+            return self.bundle.price * self.quantity
+
+        if self.product:
+            price = self.product.price
+
+            if self.variant:
+                price += self.variant.additional_price
+
+            return price * self.quantity
+
+        return 0

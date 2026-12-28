@@ -1,0 +1,116 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <div class="row">
+
+        <!-- Bundle Image -->
+        <div class="col-md-5 mb-4">
+
+            {% if bundle.image %}
+                <img src="{{ bundle.image.url }}"
+                     class="img-fluid rounded shadow"
+                     alt="{{ bundle.name }}"
+                     style="width: 100%; max-height: 400px; object-fit: contain;">
+            {% else %}
+                <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                     style="height: 350px;">
+                    No Image Available
+                </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Bundle Information -->
+        <div class="col-md-7">
+
+            <h2 class="fw-bold" style="color: #1E3A8A;">
+                {{ bundle.name }}
+            </h2>
+
+            <p>{{ bundle.description }}</p>
+
+            <h3 class="fw-bold mb-3" style="color: #1E3A8A;">
+                ₹{{ bundle.price }}
+            </h3>
+
+            <h5 class="mb-3">Products Included:</h5>
+
+            {% for product in bundle.products.all %}
+
+                <div class="card mb-2">
+                    <div class="card-body">
+
+                        <h6 class="mb-1">
+                            {{ product.name }}
+                        </h6>
+
+                        <p class="text-muted mb-0">
+                            ₹{{ product.price }}
+                        </p>
+
+                    </div>
+                </div>
+
+            {% empty %}
+
+                <p class="text-muted">
+                    No products added to this bundle.
+                </p>
+
+            {% endfor %}
+
+            <hr>
+
+            <!-- Add Bundle to Cart -->
+            {% if user.is_authenticated %}
+
+                <form method="POST"
+                      action="{% url 'cart:add_bundle_to_cart' bundle.id %}"
+                      class="mb-3">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn text-white"
+                            style="background-color: #1E3A8A;">
+
+                        <i class="bi bi-cart-plus"></i>
+                        Add Bundle to Cart
+
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'accounts:login' %}"
+                   class="btn text-white mb-3"
+                   style="background-color: #1E3A8A;">
+
+                    Login to Add Bundle
+
+                </a>
+
+            {% endif %}
+
+            <!-- Back Button -->
+            <div>
+                <a href="{% url 'bundles:bundle_list' %}"
+                   class="btn btn-outline-primary">
+
+                    Back to Bundles
+
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

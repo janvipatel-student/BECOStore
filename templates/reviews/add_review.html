@@ -1,0 +1,53 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+
+            <div class="card shadow">
+                <div class="card-header text-white"
+                     style="background-color: #1E3A8A;">
+                    <h4 class="mb-0">Write a Review</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <h5 class="mb-3">{{ product.name }}</h5>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">Rating</label>
+                            {{ form.rating }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Your Comment</label>
+                            {{ form.comment }}
+                        </div>
+
+                        <button type="submit"
+                                class="btn text-white"
+                                style="background-color: #1E3A8A;">
+                            Submit Review
+                        </button>
+
+                        <a href="{% url 'products:product_detail' product.id %}"
+                           class="btn btn-secondary">
+                            Cancel
+                        </a>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

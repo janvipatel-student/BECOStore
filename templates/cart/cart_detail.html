@@ -1,0 +1,172 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <h2 class="mb-4 fw-bold" style="color: #1E3A8A;">
+        My Shopping Cart
+    </h2>
+
+    {% if items %}
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered align-middle">
+
+                        <thead style="background-color: #1E3A8A; color: white;">
+                            <tr>
+                                <th>Item</th>
+                                <th>Type</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Subtotal</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in items %}
+
+                                <tr>
+
+                                    <!-- Item Name -->
+                                    <td>
+                                        {% if item.bundle %}
+                                            <strong>{{ item.bundle.name }}</strong>
+                                        {% elif item.product %}
+                                            <strong>{{ item.product.name }}</strong>
+                                        {% else %}
+                                            Unknown Item
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Item Type -->
+                                    <td>
+                                        {% if item.bundle %}
+                                            <span class="badge text-bg-info">
+                                                Bundle
+                                            </span>
+                                        {% else %}
+                                            <span class="badge text-bg-primary">
+                                                Product
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Price -->
+                                    <td>
+                                        {% if item.bundle %}
+                                            ₹{{ item.bundle.price }}
+                                        {% elif item.product %}
+                                            ₹{{ item.product.price }}
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Quantity -->
+                                    <td>
+
+                                        <form method="POST"
+                                              action="{% url 'cart:update_cart' item.id %}"
+                                              class="d-flex gap-2">
+
+                                            {% csrf_token %}
+
+                                            <input type="number"
+                                                   name="quantity"
+                                                   value="{{ item.quantity }}"
+                                                   min="1"
+                                                   class="form-control"
+                                                   style="width: 80px;">
+
+                                            <button type="submit"
+                                                    class="btn btn-sm text-white"
+                                                    style="background-color: #1E3A8A;">
+                                                Update
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                    <!-- Subtotal -->
+                                    <td>
+                                        ₹{{ item.subtotal }}
+                                    </td>
+
+                                    <!-- Remove -->
+                                    <td>
+
+                                        <form method="POST"
+                                              action="{% url 'cart:remove_from_cart' item.id %}">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-danger">
+                                                Remove
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <h4 class="fw-bold" style="color: #1E3A8A;">
+                        Total: ₹{{ total }}
+                    </h4>
+
+                    <a href="{% url 'orders:checkout' %}"
+                       class="btn text-white"
+                       style="background-color: #1E3A8A;">
+
+                        Proceed to Checkout
+
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-info text-center">
+
+            <h5>Your cart is empty!</h5>
+
+            <p>Start shopping and add products to your cart.</p>
+
+            <a href="{% url 'products:product_list' %}"
+               class="btn text-white"
+               style="background-color: #1E3A8A;">
+
+                Shop Now
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

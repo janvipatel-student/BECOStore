@@ -1,5 +1,6 @@
 
 from django.db import models
+from django.contrib.auth.models import User
 from products.models import Product
 
 
@@ -13,26 +14,37 @@ class Review(models.Model):
         (5, '5 Stars'),
     ]
 
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='reviews',
+        null=True,
+        blank=True
+    )
+
     product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,
         related_name='reviews'
     )
 
-    customer_name = models.CharField(max_length=150)
-
-    rating = models.PositiveSmallIntegerField(
+    rating = models.PositiveIntegerField(
         choices=RATING_CHOICES
     )
 
     comment = models.TextField()
 
-    is_approved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
 
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.product.name} - {self.rating} Stars"
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
 
     class Meta:
         ordering = ['-created_at']
+        unique_together = ('user', 'product')
+
+    def __str__(self):
+        return f"{self.user or 'Guest'} - {self.product.name}"

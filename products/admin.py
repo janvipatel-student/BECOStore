@@ -11,12 +11,31 @@ class ProductAdmin(admin.ModelAdmin):
         'category',
         'price',
         'stock',
+        'stock_status',
         'is_active',
         'created_at'
     )
 
-    list_filter = ('category', 'is_active')
+    list_filter = (
+        'category',
+        'is_active',
+    )
 
-    search_fields = ('name', 'description')
+    search_fields = (
+        'name',
+        'description'
+    )
 
-    list_editable = ('price', 'stock', 'is_active')
+    list_editable = (
+        'price',
+        'stock',
+        'is_active'
+    )
+
+    @admin.display(description='Stock Status')
+    def stock_status(self, obj):
+        if obj.stock == 0:
+            return 'Out of Stock'
+        elif obj.stock <= 5:
+            return 'Low Stock'
+        return 'In Stock'
